@@ -19,7 +19,6 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
 import androidx.navigation.navOptions
-import com.fridgely.app.BuildConfig
 import com.fridgely.app.FridgelyApplication
 import com.fridgely.app.R
 import com.fridgely.app.core.theme.FridgelyTheme
@@ -33,11 +32,7 @@ fun SplashRoute(nav: NavHostController) {
     val appContainer = (LocalContext.current.applicationContext as FridgelyApplication).appContainer
 
     LaunchedEffect(appContainer) {
-        val user = if (BuildConfig.DEBUG) {
-            DebugDemoData.signInOrCreate(appContainer)
-        } else {
-            appContainer.authRepository.currentUser.first()
-        }
+        val user = appContainer.authRepository.currentUser.first()
         nav.navigate(user.destination(), navOptions {
             popUpTo(Routes.SPLASH) { inclusive = true }
             launchSingleTop = true
