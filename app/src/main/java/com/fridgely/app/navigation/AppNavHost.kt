@@ -17,7 +17,7 @@ import com.fridgely.app.feature.admin.AdminRoute
 @Composable
 fun AppNavHost() {
     val nav = rememberNavController()
-    NavHost(navController = nav, startDestination = Routes.LOGIN) {
+    NavHost(navController = nav, startDestination = Routes.SPLASH) {
         composable(Routes.SPLASH) { SplashRoute(nav) }
         composable(Routes.HOME) { HomeRoute(nav) }
         composable(Routes.FRIDGE) { FridgeRoute(nav) }
