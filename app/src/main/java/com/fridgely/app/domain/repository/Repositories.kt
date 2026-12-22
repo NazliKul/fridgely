@@ -36,3 +36,7 @@ interface AdminRepository {
     fun observeSettings(): Flow<AppSettings>
     suspend fun updateSettings(settings: AppSettings): AppResult<Unit>
 }
+
+interface AppSettingsRepository {
+    fun observeSettings(): Flow<AppSettings>
+}
