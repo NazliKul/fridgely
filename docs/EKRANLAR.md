@@ -11,10 +11,10 @@
 
 ## Home
     [ Ahmet'in Buzdolabı        (öneri) (hesap) ]
-    |  BUZLUK görseli      (sola kaydır)  |
-    |-------------------------------------|
-    |  BUZDOLABI görseli   (sola kaydır)  |
-Dokunmak da aynı ekranı açar (kaydıramayanlar için).
+    |  çizgi film buzdolabı                |
+    |  üst kapak: buzluk   (sola kaydır)   |
+    |  alt kapak: dolap    (sola kaydır)   |
+Kapaklara dokunmak da aynı ekranı açar. Öneriler ve hesap üst bardan açılır.
 
 ## İçerik ekranları
 Kategoriler başlık olarak sıralanır: Sebze, Meyve, Süt ürünleri, Et ve balık, Tahıl, Diğer.
@@ -26,12 +26,14 @@ Boş durum: "Burada henüz ürün yok. İlk ürününü ekle." Ekleme: sağ altt
 ## Tasarım
 | Ad | Renk | Kullanım |
 |---|---|---|
-| Butter | #FFFBCC | ana zemin (resimden alındı) |
-| Cream | #FFFEF3 | kartlar |
-| Olive | #46512F | düğme, üst bar yazısı |
-| Honey | #A87B22 | vurgu |
-| Ink | #25261F | metin |
+| Butter | #FDFBD4 | ana zemin |
+| Cream | #FFFBEA | kartlar |
+| Olive | #654321 | düğme, metin, üst bar |
+| FridgeOlive | #636B2F | çizgi film buzdolabı |
+| ProductFormSurface | #BAC095 | ürün formu |
+| Honey | #8A6337 | vurgu |
+| Ink | #654321 | metin |
 | Tomato | #B3261E | yalnızca uyarı |
-| Frost | #F1F7F2 | buzluk zemini |
+| Frost | #F4F1D7 | buzluk zemini |
 
-Başlıklar serif, metinler sans. Gölge yerine ince çizgi, bol boşluk, 8dp ızgara. Cesur tek öğe: dolap görseli; kalan her şey sade.
+Tüm metinlerde Caprasimo yazı tipi kullanılır. Gölge yerine ince çizgi, bol boşluk, 8dp ızgara. Cesur tek öğe: çizgi film buzdolabı; kalan her şey sade.

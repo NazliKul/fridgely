@@ -33,6 +33,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.fridgely.app.R
 import com.fridgely.app.core.theme.FridgelyTheme
+import com.fridgely.app.core.theme.ProductFormSurface
 import com.fridgely.app.domain.model.Category
 import com.fridgely.app.domain.model.Compartment
 import com.fridgely.app.domain.model.FoodItem
@@ -71,6 +72,7 @@ fun FoodItemFormDialog(
     val usedPercentError = stringResource(R.string.validation_used_percent)
 
     AlertDialog(
+        containerColor = ProductFormSurface,
         onDismissRequest = { if (!isSaving) onDismissRequest() },
         title = {
             Text(

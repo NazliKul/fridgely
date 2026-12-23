@@ -1,11 +1,8 @@
 package com.fridgely.app.feature.home
 
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -17,7 +14,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -27,8 +23,6 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
@@ -47,7 +41,7 @@ import androidx.navigation.NavHostController
 import com.fridgely.app.FridgelyApplication
 import com.fridgely.app.R
 import com.fridgely.app.core.theme.FridgelyTheme
-import com.fridgely.app.core.theme.Frost
+import com.fridgely.app.core.theme.FridgeOlive
 import com.fridgely.app.core.theme.Olive
 import com.fridgely.app.domain.rules.genitive
 import com.fridgely.app.navigation.Routes
@@ -83,83 +77,51 @@ private fun HomeScreen(
 ) {
     Surface(color = MaterialTheme.colorScheme.background) {
         Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(horizontal = 24.dp, vertical = 16.dp)
+            modifier = Modifier.fillMaxSize().padding(horizontal = 24.dp, vertical = 16.dp)
         ) {
             Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(56.dp),
+                modifier = Modifier.fillMaxWidth().height(56.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = title,
+                    text = title.replaceFirstChar {
+                        it.uppercase(java.util.Locale.forLanguageTag("tr-TR"))
+                    },
                     modifier = Modifier.weight(1f),
                     color = Olive,
                     style = MaterialTheme.typography.titleLarge
                 )
-                HeaderAction(
-                    label = stringResource(R.string.home_suggestions),
-                    onClick = onOpenSuggestions,
-                    drawIcon = { drawSparkle(this, Olive) }
-                )
+                HeaderAction(stringResource(R.string.home_suggestions), onOpenSuggestions) {
+                    drawSparkle(this, Olive)
+                }
                 Spacer(Modifier.width(4.dp))
-                HeaderAction(
-                    label = stringResource(R.string.home_account),
-                    onClick = onOpenAccount,
-                    drawIcon = { drawAccount(this, Olive) }
-                )
+                HeaderAction(stringResource(R.string.home_account), onOpenAccount) {
+                    drawAccount(this, Olive)
+                }
             }
 
             Spacer(Modifier.height(18.dp))
-
-            Column(
+            Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .weight(1f, fill = true)
+                    .weight(1f)
                     .aspectRatio(0.72f)
                     .align(Alignment.CenterHorizontally)
-                    .clip(RoundedCornerShape(24.dp))
-                    .border(1.2.dp, Olive.copy(alpha = 0.68f), RoundedCornerShape(24.dp))
-                    .background(MaterialTheme.colorScheme.surface)
             ) {
-                CompartmentPanel(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .weight(0.39f),
-                    label = stringResource(R.string.home_freezer),
-                    accessibilityLabel = stringResource(R.string.home_freezer_action),
-                    background = Frost,
-                    onClick = onOpenFreezer,
-                    shelfCount = 1
-                )
-                Box(
-                    Modifier
-                        .fillMaxWidth()
-                        .height(1.dp)
-                        .background(Olive.copy(alpha = 0.42f))
-                )
-                CompartmentPanel(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .weight(0.61f),
-                    label = stringResource(R.string.home_fridge),
-                    accessibilityLabel = stringResource(R.string.home_fridge_action),
-                    background = MaterialTheme.colorScheme.surface,
-                    onClick = onOpenFridge,
-                    shelfCount = 2
-                )
+                Canvas(Modifier.fillMaxSize()) { drawCartoonFridge() }
+                Column(Modifier.fillMaxSize()) {
+                    FridgeDoor(
+                        Modifier.weight(0.39f).fillMaxWidth(),
+                        stringResource(R.string.home_freezer_action),
+                        onOpenFreezer
+                    )
+                    FridgeDoor(
+                        Modifier.weight(0.61f).fillMaxWidth(),
+                        stringResource(R.string.home_fridge_action),
+                        onOpenFridge
+                    )
+                }
             }
-
-            Text(
-                text = stringResource(R.string.home_open_hint),
-                modifier = Modifier
-                    .align(Alignment.CenterHorizontally)
-                    .padding(top = 16.dp, bottom = 8.dp),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.7f)
-            )
         }
     }
 }
@@ -181,50 +143,16 @@ private fun HeaderAction(
 }
 
 @Composable
-private fun CompartmentPanel(
-    modifier: Modifier,
-    label: String,
-    accessibilityLabel: String,
-    background: Color,
-    onClick: () -> Unit,
-    shelfCount: Int
-) {
-    val olive = Olive
+private fun FridgeDoor(modifier: Modifier, label: String, onClick: () -> Unit) {
     val density = LocalDensity.current
     val swipeThreshold = with(density) { 56.dp.toPx() }
-
     Box(
         modifier = modifier
-            .background(background)
-            .drawBehind {
-                val inset = size.width * 0.09f
-                val shelfStep = size.height * 0.27f
-                repeat(shelfCount) { index ->
-                    val y = size.height * 0.52f + shelfStep * index
-                    if (y < size.height - 18.dp.toPx()) {
-                        drawLine(
-                            color = olive.copy(alpha = 0.19f),
-                            start = Offset(inset, y),
-                            end = Offset(size.width - inset, y),
-                            strokeWidth = 1.dp.toPx()
-                        )
-                    }
-                }
-                val handleX = size.width * 0.88f
-                drawLine(
-                    color = olive.copy(alpha = 0.55f),
-                    start = Offset(handleX, size.height * 0.28f),
-                    end = Offset(handleX, size.height * 0.66f),
-                    strokeWidth = 2.dp.toPx(),
-                    cap = StrokeCap.Round
-                )
-            }
-            .clickable(onClick = onClick)
             .pointerInput(onClick, swipeThreshold) {
                 var leftDrag = 0f
                 detectHorizontalDragGestures(
-                    onHorizontalDrag = { change, dragAmount ->
-                        if (dragAmount < 0) leftDrag += -dragAmount
+                    onHorizontalDrag = { change, amount ->
+                        if (amount < 0) leftDrag += -amount
                         change.consume()
                     },
                     onDragEnd = {
@@ -234,26 +162,124 @@ private fun CompartmentPanel(
                     onDragCancel = { leftDrag = 0f }
                 )
             }
-            .semantics { contentDescription = accessibilityLabel },
-        contentAlignment = Alignment.Center
-    ) {
-        Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center
-        ) {
-            Text(
-                text = label,
-                style = MaterialTheme.typography.headlineSmall,
-                color = Olive
-            )
-            Spacer(Modifier.height(6.dp))
-            Text(
-                text = stringResource(R.string.home_compartment_open),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.72f)
-            )
-        }
-    }
+            .clickable(onClick = onClick)
+            .semantics { contentDescription = label }
+    )
+}
+
+private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawCartoonFridge() {
+    val w = size.width
+    val h = size.height
+    val outline = Color(0xFF29291F)
+    val base = FridgeOlive
+    val light = Color(0xFF858C4E)
+    val edge = w * 0.12f
+    val right = w * 0.87f
+    val top = h * 0.07f
+    val bottom = h * 0.94f
+    val split = h * 0.405f
+    val radius = w * 0.055f
+
+    drawRoundRect(
+        color = base,
+        topLeft = Offset(edge, top),
+        size = Size(right - edge, split - top),
+        cornerRadius = androidx.compose.ui.geometry.CornerRadius(radius)
+    )
+    drawRoundRect(
+        color = base,
+        topLeft = Offset(edge, split - h * 0.012f),
+        size = Size(right - edge, bottom - split + h * 0.012f),
+        cornerRadius = androidx.compose.ui.geometry.CornerRadius(radius)
+    )
+    drawRoundRect(
+        color = light.copy(alpha = 0.55f),
+        topLeft = Offset(edge + w * 0.025f, top + h * 0.012f),
+        size = Size(w * 0.035f, bottom - top - h * 0.025f),
+        cornerRadius = androidx.compose.ui.geometry.CornerRadius(w * 0.02f)
+    )
+    drawRoundRect(
+        color = light.copy(alpha = 0.42f),
+        topLeft = Offset(w * 0.72f, top + h * 0.02f),
+        size = Size(w * 0.09f, split - top - h * 0.04f),
+        cornerRadius = androidx.compose.ui.geometry.CornerRadius(w * 0.045f)
+    )
+
+    val stroke = w * 0.012f
+    drawRoundRect(
+        color = outline,
+        topLeft = Offset(edge, top),
+        size = Size(right - edge, split - top),
+        cornerRadius = androidx.compose.ui.geometry.CornerRadius(radius),
+        style = Stroke(stroke)
+    )
+    drawRoundRect(
+        color = outline,
+        topLeft = Offset(edge, split),
+        size = Size(right - edge, bottom - split),
+        cornerRadius = androidx.compose.ui.geometry.CornerRadius(radius),
+        style = Stroke(stroke)
+    )
+    drawRect(
+        color = base,
+        topLeft = Offset(right - stroke, top + radius),
+        size = Size(stroke * 2f, bottom - top - radius * 2f)
+    )
+    drawLine(outline, Offset(edge + stroke, split), Offset(right - stroke, split), stroke)
+    drawLine(
+        light,
+        Offset(edge + stroke * 2, split + h * 0.008f),
+        Offset(right - stroke * 2, split + h * 0.008f),
+        stroke * 0.45f
+    )
+
+    val handleX = edge + w * 0.09f
+    drawRoundRect(
+        outline,
+        Offset(handleX, top + h * 0.055f),
+        Size(w * 0.06f, h * 0.19f),
+        androidx.compose.ui.geometry.CornerRadius(w * 0.025f)
+    )
+    drawRoundRect(
+        light,
+        Offset(handleX + w * 0.012f, top + h * 0.065f),
+        Size(w * 0.012f, h * 0.17f),
+        androidx.compose.ui.geometry.CornerRadius(w * 0.006f)
+    )
+    drawRoundRect(
+        outline,
+        Offset(handleX, split + h * 0.045f),
+        Size(w * 0.06f, h * 0.24f),
+        androidx.compose.ui.geometry.CornerRadius(w * 0.025f)
+    )
+    drawRoundRect(
+        light,
+        Offset(handleX + w * 0.012f, split + h * 0.058f),
+        Size(w * 0.012f, h * 0.21f),
+        androidx.compose.ui.geometry.CornerRadius(w * 0.006f)
+    )
+
+    drawLine(
+        light.copy(alpha = 0.48f),
+        Offset(w * 0.48f, top + h * 0.08f),
+        Offset(w * 0.65f, top + h * 0.23f),
+        w * 0.008f,
+        StrokeCap.Round
+    )
+    drawLine(
+        light.copy(alpha = 0.48f),
+        Offset(w * 0.43f, split + h * 0.12f),
+        Offset(w * 0.67f, split + h * 0.34f),
+        w * 0.008f,
+        StrokeCap.Round
+    )
+    drawLine(
+        light.copy(alpha = 0.38f),
+        Offset(w * 0.56f, split + h * 0.43f),
+        Offset(w * 0.76f, split + h * 0.52f),
+        w * 0.007f,
+        StrokeCap.Round
+    )
 }
 
 private fun drawSparkle(
