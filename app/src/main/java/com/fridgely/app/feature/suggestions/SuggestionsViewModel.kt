@@ -28,6 +28,7 @@ class SuggestionsViewModel(
     private val _uiState = MutableStateFlow(SuggestionsUiState())
     val uiState: StateFlow<SuggestionsUiState> = _uiState.asStateFlow()
 
+    private var allSuggestions: List<RecipeSuggestion> = emptyList()
     private var loadJob: Job? = null
 
     init {
@@ -38,6 +39,30 @@ class SuggestionsViewModel(
         when (action) {
             SuggestionsAction.Retry -> loadSuggestions()
             SuggestionsAction.BackClicked -> Unit
+
+            is SuggestionsAction.CategorySelected -> {
+                _uiState.update { state ->
+                    state.copy(
+                        selectedCategory = action.category,
+                        listState = if (state.listState is SuggestionsListState.Loading ||
+                            state.listState is SuggestionsListState.Error
+                        ) {
+                            state.listState
+                        } else {
+                            buildListState(allSuggestions, action.category)
+                        }
+                    )
+                }
+            }
+
+            is SuggestionsAction.RecipeClicked -> {
+                val recipe = allSuggestions.find { it.recipeId == action.recipeId }
+                _uiState.update { it.copy(selectedRecipe = recipe) }
+            }
+
+            SuggestionsAction.DismissRecipeDetail -> {
+                _uiState.update { it.copy(selectedRecipe = null) }
+            }
         }
     }
 
@@ -64,17 +89,35 @@ class SuggestionsViewModel(
                     }
                 }
                 .collect { result ->
-                    _uiState.update {
-                        it.copy(
-                            listState = if (result.suggestions.isEmpty()) {
-                                SuggestionsListState.Empty
-                            } else {
-                                SuggestionsListState.Content(result.suggestions)
-                            },
+                    allSuggestions = result.suggestions
+                    _uiState.update { state ->
+                        val updatedSelectedRecipe = state.selectedRecipe?.let { current ->
+                            result.suggestions.find { it.recipeId == current.recipeId }
+                        }
+                        state.copy(
+                            listState = buildListState(result.suggestions, state.selectedCategory),
+                            selectedRecipe = updatedSelectedRecipe,
                             expiredExcludedCount = result.expiredExcludedCount
                         )
                     }
                 }
+        }
+    }
+
+    private fun buildListState(
+        suggestions: List<RecipeSuggestion>,
+        selectedCategory: RecipeCategory?
+    ): SuggestionsListState {
+        if (suggestions.isEmpty()) return SuggestionsListState.Empty
+        val filtered = if (selectedCategory == null) {
+            suggestions
+        } else {
+            suggestions.filter { it.category == selectedCategory }
+        }
+        return if (filtered.isEmpty()) {
+            SuggestionsListState.FilteredEmpty
+        } else {
+            SuggestionsListState.Content(filtered)
         }
     }
 

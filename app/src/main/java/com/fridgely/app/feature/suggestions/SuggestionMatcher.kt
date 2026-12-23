@@ -51,17 +51,21 @@ object SuggestionMatcher {
                 RecipeSuggestion(
                     recipeId = recipe.id,
                     title = recipe.title,
+                    category = recipe.category,
                     availableIngredients = available,
                     missingIngredients = missing,
                     urgentItemNames = urgentNames.toList(),
-                    usesUrgentItems = urgentNames.isNotEmpty()
+                    usesUrgentItems = urgentNames.isNotEmpty(),
+                    steps = recipe.steps
                 )
             }
         }.sortedWith(
+            // 1) Bozulmak üzere olan (needsAttention) ürünleri kullananlar en üstte
             compareByDescending<RecipeSuggestion> { it.usesUrgentItems }
-                .thenByDescending { it.urgentItemNames.size }
-                .thenByDescending { it.availableIngredients.size }
+                // 2) Eksik malzemesi en az olanlar
                 .thenBy { it.missingIngredients.size }
+                // Eşitlik durumunda daha fazla acil ürün kullanan, sonra Türkçe alfabetik
+                .thenByDescending { it.urgentItemNames.size }
                 .thenBy { it.title.lowercase(trLocale) }
         )
 

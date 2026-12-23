@@ -137,6 +137,20 @@
     <string name="suggestions_expired_excluded">Tarihi geçmiş %1$d ürün önerilere dahil edilmedi.</string>
     <string name="suggestions_retry">Tekrar dene</string>
     <string name="suggestions_ingredients_count">%1$d/%2$d malzeme hazır</string>
+    <string name="suggestions_no_missing_short">Eksik yok</string>
+    <string name="suggestions_missing_count">%1$d malzeme eksik</string>
+    <string name="suggestions_category_all">Tümü</string>
+    <string name="suggestions_category_breakfast">Kahvaltı</string>
+    <string name="suggestions_category_soup">Çorba</string>
+    <string name="suggestions_category_main">Ana yemek</string>
+    <string name="suggestions_category_salad">Salata</string>
+    <string name="suggestions_category_dessert">Tatlı</string>
+    <string name="suggestions_filter_empty_title">Bu kategoride uygun tarif yok.</string>
+    <string name="suggestions_filter_empty_subtitle">%1$s kategorisinde eldeki ürünlerle eşleşen tarif bulunamadı.</string>
+    <string name="suggestions_show_all_categories">Tüm kategorileri göster</string>
+    <string name="suggestions_steps_label">Yapılışı</string>
+    <string name="suggestions_tap_for_details">Tarif detayı için dokun</string>
+    <string name="suggestions_close_detail">Kapat</string>
 
     <!-- Hesap ekranı -->
     <string name="account_title">Hesap</string>
